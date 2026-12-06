@@ -1,0 +1,15 @@
+/**
+ * Configuración del frontend.
+ * Cambia aquí la URL de la API, el número de WhatsApp y los datos del negocio.
+ */
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:3000/api',
+  brand: 'InkPro',
+  currency: 'COP',
+  whatsapp: '573001234567', // formato internacional sin + ni espacios
+  phone: '+57 300 123 4567',
+  email: 'hola@inkpro.com',
+  address: 'Calle 45 # 12-30, Bogotá',
+  schedule: 'Lun a vie · 8:00 a 18:00 / Sáb · 9:00 a 13:00',
+};
