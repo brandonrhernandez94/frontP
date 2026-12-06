@@ -1,22 +1,90 @@
-<section class="container container--narrow">
-    <form class="card form-card" (ngSubmit)="login()">
-        <h1>LOGIN</h1>
+<section class="auth-page">
+  <div class="container auth-layout">
+    <aside class="auth-aside" aria-hidden="true">
+      <a class="auth-aside__brand" routerLink="/">
+        <img src="assets/img/brand/logo.svg" alt="" width="40" height="40" />
+        <span>InkPro</span>
+      </a>
 
+      <div class="auth-aside__content">
+        <span class="eyebrow">Área de clientes</span>
+        <h1>Todo tu historial de impresión, en un solo lugar</h1>
+        <p>Consulta tus pedidos, solicitudes de alquiler y visitas técnicas.</p>
+
+        <ul>
+          <li>✓ Sigue el estado de tus pedidos</li>
+          <li>✓ Revisa solicitudes de servicio</li>
+          <li>✓ Compra más rápido con tus datos guardados</li>
+        </ul>
+      </div>
+
+      <div class="auth-aside__cmyk">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </aside>
+
+    <div class="auth-card">
+      <span class="eyebrow">Iniciar sesión</span>
+      <h2>Hola de nuevo</h2>
+      <p class="auth-card__lead">Entra para gestionar tus pedidos y solicitudes.</p>
+
+      @if (error()) {
+        <div class="alert alert--error" role="alert">{{ error() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="iniciarSesion()" novalidate>
         <div class="field">
-            <label for="email">Email:</label>
-            <input type="email" id="email" placeholder="example@gmail.com" name="email" [(ngModel)]="email">
+          <label for="login-correo">Correo electrónico</label>
+          <input
+            id="login-correo"
+            type="email"
+            formControlName="correo"
+            autocomplete="email"
+            placeholder="tu@correo.com"
+          />
+          @if (form.controls.correo.touched && form.controls.correo.invalid) {
+            <span class="field__error">Escribe un correo válido.</span>
+          }
         </div>
 
         <div class="field">
-            <label for="password">Password:</label>
-            <input type="password" id="password" placeholder="*******" name="password" [(ngModel)]="password">
+          <label for="login-clave">Contraseña</label>
+          <input
+            id="login-clave"
+            type="password"
+            formControlName="contrasena"
+            autocomplete="current-password"
+            placeholder="Mínimo 8 caracteres"
+          />
+          @if (form.controls.contrasena.touched && form.controls.contrasena.invalid) {
+            <span class="field__error">La contraseña debe tener al menos 8 caracteres.</span>
+          }
         </div>
 
-        <button class="btn btn--primary btn--block" type="submit">Login</button>
+        <button class="btn btn--primary btn--block btn--lg" type="submit" [disabled]="loading()">
+          @if (loading()) {
+            <span class="spinner spinner--sm"></span> Entrando…
+          } @else {
+            Iniciar sesión
+          }
+        </button>
+      </form>
 
-        <p class="form-card__footer">
-            no tienes una cuenta?
-            <a routerLink="/register">crea una</a>
-        </p>
-    </form>
+      <div class="auth-demo">
+        <span>Cuentas de demostración</span>
+        <div class="inline">
+          <button class="btn btn--ghost btn--sm" type="button" (click)="usarDemo('cliente')">
+            Cliente
+          </button>
+          <button class="btn btn--ghost btn--sm" type="button" (click)="usarDemo('admin')">
+            Administrador
+          </button>
+        </div>
+      </div>
+
+      <p class="auth-switch">
+        ¿No tienes cuenta? <a routerLink="/registro">Crea una gratis</a>
+      </p>
+    </div>
+  </div>
 </section>

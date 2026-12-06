@@ -1,1 +1,12 @@
-/* Los estilos del formulario viven en styles.css (.form-card, .field, .btn) */
+.auth-card .field--row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.8rem;
+}
+
+@media (max-width: 520px) {
+  .auth-card .field--row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

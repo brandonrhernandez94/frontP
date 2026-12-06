@@ -1,0 +1,232 @@
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Ruta de navegación">
+      <a routerLink="/">Inicio</a>
+      <span>Servicio técnico</span>
+    </nav>
+    <span class="eyebrow">Soporte a domicilio</span>
+    <h1>Tu impresora, reparada donde esté</h1>
+    <p>
+      Atascos, fallas de impresión, errores de conexión o mantenimiento preventivo. Un técnico
+      visita tu casa u oficina, diagnostica y repara con repuestos de calidad.
+    </p>
+  </div>
+</section>
+
+<section class="section service-intro">
+  <div class="container">
+    <div class="section-head" appReveal>
+      <span class="eyebrow">Qué resolvemos</span>
+      <h2>Servicio completo, no solo un ajuste rápido</h2>
+      <p>
+        Trabajamos con impresoras láser e inkjet de las principales marcas. Si no podemos
+        repararla, te lo decimos con honestidad.
+      </p>
+    </div>
+
+    <div class="service-grid">
+      @for (servicio of servicios; track servicio.titulo; let index = $index) {
+        <article class="service-card" appReveal [appReveal]="index * 70">
+          <span class="service-card__icon">{{ servicio.icono }}</span>
+          <h3>{{ servicio.titulo }}</h3>
+          <p>{{ servicio.texto }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section section--soft service-process">
+  <div class="container">
+    <div class="section-head section-head--center" appReveal>
+      <span class="eyebrow">Cómo funciona</span>
+      <h2>Agendar es tan simple como escribir</h2>
+    </div>
+
+    <ol class="process-line">
+      @for (paso of pasos; track paso.titulo; let index = $index) {
+        <li appReveal [appReveal]="index * 80">
+          <span class="process-line__num">0{{ index + 1 }}</span>
+          <h3>{{ paso.titulo }}</h3>
+          <p>{{ paso.texto }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="section service-form-section" id="agendar">
+  <div class="container two-col">
+    <div class="service-form-wrap" appReveal>
+      @if (solicitud(); as solicitud) {
+        <div class="form-card service-success">
+          <span class="service-success__icon">✓</span>
+          <h2>Solicitud registrada</h2>
+          <p>
+            Agendamos tu solicitud para el
+            <strong>{{ solicitud.fechaPreferida | date: 'dd/MM/yyyy' }}</strong> en
+            {{ solicitud.direccion }}. Te llamaremos al {{ solicitud.telefono }} para confirmar
+            la visita.
+          </p>
+
+          <dl class="service-success__list">
+            <div><dt>Equipo</dt><dd>{{ solicitud.marcaModelo }}</dd></div>
+            <div><dt>Falla</dt><dd>{{ solicitud.tipoFalla }}</dd></div>
+            <div><dt>Estado</dt><dd class="service-success__status">{{ solicitud.estado }}</dd></div>
+          </dl>
+
+          <div class="inline">
+            <button class="btn btn--primary" type="button" (click)="nuevaSolicitud()">
+              Agendar otra visita
+            </button>
+            <a class="btn btn--whatsapp" [href]="whatsapp" target="_blank" rel="noopener">
+              Escribir por WhatsApp
+            </a>
+          </div>
+        </div>
+      } @else {
+        <div class="form-card">
+          <span class="eyebrow">Agenda tu visita</span>
+          <h2>Solicitar servicio técnico</h2>
+          <p class="form-card__lead">
+            Completa el formulario y te contactamos para confirmar la fecha. La visita de
+            diagnóstico tiene un costo que se descuenta si apruebas la reparación.
+          </p>
+
+          @if (errorForm()) {
+            <div class="alert alert--error" role="alert">{{ errorForm() }}</div>
+          }
+
+          <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="servicio-nombre">Nombre completo *</label>
+                <input id="servicio-nombre" type="text" formControlName="nombre" autocomplete="name" />
+                @if (campoInvalido('nombre')) {
+                  <span class="field__error">Escribe tu nombre.</span>
+                }
+              </div>
+
+              <div class="field">
+                <label for="servicio-telefono">Teléfono / WhatsApp *</label>
+                <input id="servicio-telefono" type="tel" formControlName="telefono" autocomplete="tel" />
+                @if (campoInvalido('telefono')) {
+                  <span class="field__error">Escribe un teléfono de contacto.</span>
+                }
+              </div>
+
+              <div class="field">
+                <label for="servicio-correo">Correo electrónico</label>
+                <input id="servicio-correo" type="email" formControlName="correo" autocomplete="email" />
+                @if (campoInvalido('correo')) {
+                  <span class="field__error">El correo no es válido.</span>
+                }
+              </div>
+
+              <div class="field">
+                <label for="servicio-fecha">Fecha preferida *</label>
+                <input
+                  id="servicio-fecha"
+                  type="date"
+                  formControlName="fechaPreferida"
+                  [min]="minDate"
+                />
+                @if (campoInvalido('fechaPreferida')) {
+                  <span class="field__error">Elige una fecha para la visita.</span>
+                }
+              </div>
+
+              <div class="field field--full">
+                <label for="servicio-direccion">Dirección de la visita *</label>
+                <input
+                  id="servicio-direccion"
+                  type="text"
+                  formControlName="direccion"
+                  autocomplete="street-address"
+                  placeholder="Calle, número, barrio, ciudad"
+                />
+                @if (campoInvalido('direccion')) {
+                  <span class="field__error">Indica dónde realizamos la visita.</span>
+                }
+              </div>
+
+              <div class="field">
+                <label for="servicio-equipo">Marca y modelo del equipo *</label>
+                <input
+                  id="servicio-equipo"
+                  type="text"
+                  formControlName="marcaModelo"
+                  placeholder="Ej. HP LaserJet M404"
+                />
+                @if (campoInvalido('marcaModelo')) {
+                  <span class="field__error">Escribe la marca y el modelo.</span>
+                }
+              </div>
+
+              <div class="field">
+                <label for="servicio-falla">Tipo de falla *</label>
+                <select id="servicio-falla" formControlName="tipoFalla">
+                  <option value="">Selecciona una opción</option>
+                  @for (falla of fallas; track falla) {
+                    <option [value]="falla">{{ falla }}</option>
+                  }
+                </select>
+                @if (campoInvalido('tipoFalla')) {
+                  <span class="field__error">Selecciona el tipo de falla.</span>
+                }
+              </div>
+
+              <div class="field field--full">
+                <label for="servicio-mensaje">Cuéntanos más (opcional)</label>
+                <textarea
+                  id="servicio-mensaje"
+                  formControlName="mensaje"
+                  rows="4"
+                  placeholder="¿Cuándo empezó la falla? ¿Aparece algún código de error?"
+                ></textarea>
+              </div>
+            </div>
+
+            <button class="btn btn--primary btn--lg" type="submit" [disabled]="enviando()">
+              @if (enviando()) {
+                <span class="spinner spinner--sm"></span> Enviando…
+              } @else {
+                Agendar visita técnica
+              }
+            </button>
+            <p class="form-note">Sin pago en línea. Confirmamos contigo antes de la visita.</p>
+          </form>
+        </div>
+      }
+    </div>
+
+    <aside class="service-aside" appReveal="120">
+      <div class="service-aside__card">
+        <h2>Atención directa</h2>
+        <p>Si la falla es urgente, escríbenos y buscamos un espacio el mismo día.</p>
+
+        <a class="service-contact" [href]="whatsapp" target="_blank" rel="noopener">
+          <span class="service-contact__icon">WA</span>
+          <span><strong>WhatsApp</strong><small>Respuesta rápida</small></span>
+        </a>
+
+        <a class="service-contact" [href]="phoneLink">
+          <span class="service-contact__icon">TEL</span>
+          <span><strong>{{ environment.phone }}</strong><small>Lun a vie · 8:00 a 18:00</small></span>
+        </a>
+
+        <a class="service-contact" [href]="'mailto:' + environment.email">
+          <span class="service-contact__icon">@</span>
+          <span><strong>{{ environment.email }}</strong><small>Respuesta en 24 h</small></span>
+        </a>
+      </div>
+
+      <div class="service-aside__note">
+        <strong>¿Tu equipo está en garantía?</strong>
+        <p>
+          Revisamos la factura y te ayudamos con el trámite directamente con el fabricante.
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>

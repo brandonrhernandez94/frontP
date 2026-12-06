@@ -1,28 +1,177 @@
-<section class="container">
-    <header class="page-header">
-        <h1>Productos</h1>
-        <p>{{ products().length }} productos disponibles</p>
-    </header>
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Ruta de navegación">
+      <a routerLink="/">Inicio</a>
+      <span>Tienda</span>
+    </nav>
+    <span class="eyebrow">Catálogo completo</span>
+    <h1>Todo para imprimir, en un solo lugar</h1>
+    <p>
+      Impresoras, cartuchos, tintas, tóner, repuestos, papel y accesorios. Filtra por
+      categoría o marca y encuentra el producto exacto que necesitas.
+    </p>
+  </div>
+</section>
 
-    <div class="grid">
-        @for (p of products(); track $index) {
-        <article class="card product-card">
-            <div class="product-card__media">
-                <img [src]="p.imagen" [alt]="p.name" loading="lazy">
-            </div>
+<section class="section shop">
+  <div class="container shop__layout">
+    <aside class="filters" aria-label="Filtros del catálogo">
+      <div class="filters__block">
+        <h2 class="filters__title">Categorías</h2>
+        <div class="filters__chips">
+          <button
+            type="button"
+            class="chip"
+            [class.chip--active]="filtros().categoria === 'todas'"
+            (click)="aplicarCategoria('todas')"
+          >
+            Todas
+          </button>
+          @for (categoria of categorias; track categoria.value) {
+            <button
+              type="button"
+              class="chip"
+              [class.chip--active]="filtros().categoria === categoria.value"
+              (click)="aplicarCategoria(categoria.value)"
+            >
+              {{ categoria.label }}
+            </button>
+          }
+        </div>
+      </div>
 
-            <div class="product-card__body">
-                <h2 class="product-card__title">{{ p.name }}</h2>
-                <p class="product-card__desc">{{ p.description }}</p>
+      <div class="filters__block">
+        <h2 class="filters__title">Marca</h2>
+        <select (change)="aplicarMarca($event)" aria-label="Filtrar por marca">
+          <option value="todas" [selected]="filtros().marca === 'todas'">Todas las marcas</option>
+          @for (marca of marcas(); track marca) {
+            <option [value]="marca" [selected]="filtros().marca === marca">{{ marca }}</option>
+          }
+        </select>
+      </div>
 
-                <div class="product-card__footer">
-                    <span class="product-card__price">{{ p.price | currency }}</span>
-                    <button type="button" class="btn btn--primary btn--sm" [routerLink]="['/product', p._id]">Ver más</button>
-                </div>
-            </div>
-        </article>
-        } @empty {
-        <p class="empty-state">No hay productos disponibles.</p>
+      <div class="filters__block">
+        <h2 class="filters__title">Disponibilidad</h2>
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="filtros().disponible"
+            (change)="alternarDisponibles($event)"
+          />
+          Solo productos con stock
+        </label>
+      </div>
+
+      <div class="filters__block filters__block--help">
+        <h2 class="filters__title">¿No sabes cuál elegir?</h2>
+        <p>Cuéntanos cuánto imprimes y te recomendamos el equipo y los consumibles ideales.</p>
+        <a class="btn btn--outline btn--sm btn--block" routerLink="/contacto">Pedir asesoría</a>
+      </div>
+
+      <button type="button" class="filters__clear" (click)="limpiar()">
+        Limpiar todos los filtros
+      </button>
+    </aside>
+
+    <div class="shop__main">
+      <div class="shop__toolbar">
+        <form class="search" role="search" (submit)="onSubmitSearch($event)">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8" />
+            <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <input
+            type="search"
+            name="q"
+            placeholder="Buscar por producto o marca…"
+            [value]="search()"
+            (input)="onSearchInput($event)"
+            aria-label="Buscar productos"
+          />
+        </form>
+
+        <div class="shop__toolbar-meta">
+          <span class="shop__count">
+            @if (loading()) {
+              Cargando…
+            } @else {
+              <strong>{{ meta().total }}</strong>
+              {{ meta().total === 1 ? 'producto' : 'productos' }}
+            }
+          </span>
+
+          <select (change)="aplicarOrden($event)" aria-label="Ordenar productos">
+            @for (option of sortOptions; track option.value) {
+              <option [value]="option.value" [selected]="filtros().sort === option.value">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="error-state">
+          <p>{{ error() }}</p>
+          <button class="btn btn--primary" type="button" (click)="reintentar()">Reintentar</button>
+        </div>
+      } @else if (loading()) {
+        <div class="product-grid">
+          @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+            <div class="skeleton skeleton-card"></div>
+          }
+        </div>
+      } @else if (productos().length === 0) {
+        <div class="empty-state">
+          <h2>No encontramos productos</h2>
+          <p>
+            Prueba con otra palabra, cambia la categoría o quita los filtros para ver todo el
+            catálogo.
+          </p>
+          <button class="btn btn--primary" type="button" (click)="limpiar()">
+            Ver todos los productos
+          </button>
+        </div>
+      } @else {
+        <div class="product-grid">
+          @for (producto of productos(); track producto._id; let index = $index) {
+            <app-product-card [producto]="producto" appReveal [appReveal]="index * 40" />
+          }
+        </div>
+
+        @if (meta().pages > 1) {
+          <nav class="pagination" aria-label="Paginación del catálogo">
+            <button
+              type="button"
+              class="pagination__btn"
+              [disabled]="meta().page <= 1"
+              (click)="irPagina(meta().page - 1)"
+            >
+              Anterior
+            </button>
+
+            @for (page of pages(); track page) {
+              <button
+                type="button"
+                class="pagination__page"
+                [class.pagination__page--active]="meta().page === page"
+                (click)="irPagina(page)"
+              >
+                {{ page }}
+              </button>
+            }
+
+            <button
+              type="button"
+              class="pagination__btn"
+              [disabled]="meta().page >= meta().pages"
+              (click)="irPagina(meta().page + 1)"
+            >
+              Siguiente
+            </button>
+          </nav>
         }
+      }
     </div>
+  </div>
 </section>

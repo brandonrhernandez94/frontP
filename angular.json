@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "petsFront": {
+    "inkproFront": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:class": {
@@ -52,6 +52,9 @@
             ],
             "styles": [
               "src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "sweetalert2"
             ]
           },
           "configurations": {
@@ -64,8 +67,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                  "maximumWarning": "16kB",
+                  "maximumError": "20kB"
                 }
               ],
               "outputHashing": "all"
@@ -82,10 +85,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "petsFront:build:production"
+              "buildTarget": "inkproFront:build:production"
             },
             "development": {
-              "buildTarget": "petsFront:build:development"
+              "buildTarget": "inkproFront:build:development"
             }
           },
           "defaultConfiguration": "development"

@@ -1,7 +1,351 @@
 <section class="hero">
+  <div class="hero__overlay"></div>
+
   <div class="container hero__inner">
-    <h1 class="hero__title">Bienvenido a PetsFront</h1>
-    <p class="hero__subtitle">Encuentra los productos que tu mascota necesita.</p>
-    <a class="btn btn--primary btn--lg" routerLink="products">Ver productos</a>
+    <div class="hero__content">
+      <span class="hero__pill">
+        <span class="hero__pill-dot"></span>
+        Impresión sin interrupciones para hogar y empresa
+      </span>
+
+      <h1 class="hero__title">
+        Todo para imprimir.<br />
+        <span class="hero__title-accent">Sin complicaciones.</span>
+      </h1>
+
+      <p class="hero__lead">
+        Impresoras, cartuchos, tintas y papel. Alquila un equipo o agenda servicio
+        técnico a domicilio. Un solo lugar para que tu impresión nunca se detenga.
+      </p>
+
+      <div class="hero__actions">
+        <a class="btn btn--accent btn--lg" routerLink="/tienda">
+          Explorar la tienda
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </a>
+        <a class="btn btn--light btn--lg" routerLink="/servicio-tecnico">Solicitar servicio técnico</a>
+      </div>
+
+      <div class="hero__trust">
+        <div class="hero__rating">
+          <span class="hero__stars" aria-hidden="true">★★★★★</span>
+          <span><strong>4.9/5</strong> · +1.200 clientes atendidos</span>
+        </div>
+        <div class="hero__cmyk" aria-hidden="true">
+          <span class="hero__cmyk-dot hero__cmyk-dot--c"></span>
+          <span class="hero__cmyk-dot hero__cmyk-dot--m"></span>
+          <span class="hero__cmyk-dot hero__cmyk-dot--y"></span>
+          <span class="hero__cmyk-dot hero__cmyk-dot--k"></span>
+          <span class="hero__cmyk-label">Color real, siempre</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="hero-card">
+      <div class="hero-card__top">
+        <span class="hero-card__badge">Atención hoy</span>
+        <span class="hero-card__status"><span></span> En línea</span>
+      </div>
+      <h2 class="hero-card__title">¿Qué necesitas resolver hoy?</h2>
+      <ul class="hero-card__list">
+        <li>
+          <span class="hero-card__icon hero-card__icon--cyan">01</span>
+          <span><strong>Comprar</strong> impresoras y consumibles</span>
+        </li>
+        <li>
+          <span class="hero-card__icon hero-card__icon--magenta">02</span>
+          <span><strong>Alquilar</strong> desde una semana</span>
+        </li>
+        <li>
+          <span class="hero-card__icon hero-card__icon--yellow">03</span>
+          <span><strong>Reparar</strong> con visita a domicilio</span>
+        </li>
+      </ul>
+      <a class="hero-card__link" [href]="whatsappUrl" target="_blank" rel="noopener">
+        Hablar con un asesor
+        <span aria-hidden="true">→</span>
+      </a>
+    </aside>
+  </div>
+
+  <div class="hero__brands">
+    <div class="container hero__brands-inner">
+      <span>Trabajamos con</span>
+      <strong>HP</strong>
+      <strong>Canon</strong>
+      <strong>Epson</strong>
+      <strong>Brother</strong>
+      <strong>Xerox</strong>
+      <strong>Samsung</strong>
+    </div>
+  </div>
+</section>
+
+<section class="benefits">
+  <div class="container benefits__grid">
+    <div class="benefit" appReveal>
+      <span class="benefit__icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+          <circle cx="7" cy="18" r="1.6" fill="currentColor" />
+          <circle cx="18" cy="18" r="1.6" fill="currentColor" />
+        </svg>
+      </span>
+      <div><strong>Envío gratis</strong><span>En compras superiores a $150</span></div>
+    </div>
+    <div class="benefit" appReveal="80">
+      <span class="benefit__icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.7"
+            stroke-linejoin="round" />
+          <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+      </span>
+      <div><strong>Garantía real</strong><span>Productos originales y respaldo</span></div>
+    </div>
+    <div class="benefit" appReveal="160">
+      <span class="benefit__icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 13a8 8 0 0 1 16 0v4a3 3 0 0 1-3 3h-2" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" />
+          <rect x="3" y="13" width="4" height="6" rx="2" stroke="currentColor" stroke-width="1.7" />
+          <rect x="17" y="13" width="4" height="6" rx="2" stroke="currentColor" stroke-width="1.7" />
+        </svg>
+      </span>
+      <div><strong>Asesoría experta</strong><span>Te ayudamos a elegir, no a vender</span></div>
+    </div>
+    <div class="benefit" appReveal="240">
+      <span class="benefit__icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.7" />
+          <path d="M3 10h18M8 15h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+      </span>
+      <div><strong>Pago seguro</strong><span>Tarjeta, transferencia o contraentrega</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section areas">
+  <div class="container">
+    <div class="section-head section-head--center" appReveal>
+      <span class="eyebrow">Cuatro formas de ayudarte</span>
+      <h2>Tu operación de impresión, resuelta</h2>
+      <p>Desde la compra del equipo hasta el mantenimiento preventivo. Elige el servicio que necesitas y nosotros nos
+        encargamos del resto.</p>
+    </div>
+
+    <div class="areas__grid">
+      <a class="area-card area-card--cyan" routerLink="/tienda" appReveal>
+        <span class="area-card__tag">01 · Tienda</span>
+        <span class="area-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 8h16l-1.2-3H5.2L4 8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+            <path d="M5 8v11h14V8M9 19v-6h6v6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <h3>Impresoras y consumibles</h3>
+        <p>Equipos, cartuchos, tintas, tóner, repuestos y papel. Todo con stock real y entrega rápida.</p>
+        <span class="area-card__link">Ir a la tienda →</span>
+      </a>
+
+      <a class="area-card area-card--magenta" routerLink="/alquiler" appReveal="80">
+        <span class="area-card__tag">02 · Alquiler</span>
+        <span class="area-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="7" width="18" height="12" rx="2.5" stroke="currentColor" stroke-width="1.7" />
+            <path d="M7 7V5h10v2M3 12h18M8 15h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </span>
+        <h3>Impresoras en alquiler</h3>
+        <p>Planes semanales y mensuales con mantenimiento incluido. Escala sin comprar equipo.</p>
+        <span class="area-card__link">Ver planes →</span>
+      </a>
+
+      <a class="area-card area-card--yellow" routerLink="/servicio-tecnico" appReveal="160">
+        <span class="area-card__tag">03 · Soporte</span>
+        <span class="area-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m14.5 6.5 3 3M4 20l4.2-1 9.6-9.6a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z" stroke="currentColor"
+              stroke-width="1.7" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <h3>Servicio técnico a domicilio</h3>
+        <p>Diagnóstico, reparación y mantenimiento en tu casa u oficina, con técnicos certificados.</p>
+        <span class="area-card__link">Agendar visita →</span>
+      </a>
+
+      <a class="area-card area-card--navy" routerLink="/contacto" appReveal="240">
+        <span class="area-card__tag">04 · Asesoría</span>
+        <span class="area-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 5h16v11H9l-5 4V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+            <path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </span>
+        <h3>Asesoría personalizada</h3>
+        <p>Cuéntanos cuánto imprimes y te recomendamos equipo, plan y consumibles.</p>
+        <span class="area-card__link">Hablar con alguien →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--soft featured">
+  <div class="container">
+    <div class="featured__head" appReveal>
+      <div class="section-head" style="margin-bottom: 0">
+        <span class="eyebrow">Lo más pedido</span>
+        <h2>Productos destacados</h2>
+        <p>Equipos y consumibles que nuestros clientes vuelven a comprar.</p>
+      </div>
+      <a class="btn btn--outline" routerLink="/tienda">Ver todo el catálogo</a>
+    </div>
+
+    @if (loading()) {
+    <div class="product-grid">
+      @for (item of [1, 2, 3, 4]; track item) {
+      <div class="skeleton skeleton-card"></div>
+      }
+    </div>
+    } @else if (error()) {
+    <div class="error-state">
+      <p>{{ error() }}</p>
+      <button class="btn btn--primary" type="button" (click)="ngOnInit()">Reintentar</button>
+    </div>
+    } @else {
+    <div class="product-grid">
+      @for (producto of productos(); track producto._id; let index = $index) {
+      <app-product-card [producto]="producto" appReveal [appReveal]="index * 60" />
+      } @empty {
+      <p class="empty-state">Todavía no hay productos destacados.</p>
+      }
+    </div>
+    }
+  </div>
+</section>
+
+<section class="section about">
+  <div class="container about__grid">
+    <div class="about__media" appReveal>
+      <img src="/assets/img/servicio/sobre-nosotros-impresora-hp.png"
+        alt="Técnico de InkPro revisando una impresora HP en la oficina" loading="lazy" decoding="async" />
+      <div class="about__stat">
+        <strong>+1.200</strong>
+        <span>equipos puestos a punto</span>
+      </div>
+      <div class="about__floating">
+        <span class="about__floating-dot"></span>
+        <span>Soporte técnico real<br /><strong>tiempo de respuesta &lt; 24 h</strong></span>
+      </div>
+    </div>
+
+    <div class="about__content" appReveal="120">
+      <span class="eyebrow">Más que una tienda</span>
+      <h2>Sabemos lo frustrante que es quedarse sin imprimir</h2>
+      <p class="lead">
+        Por eso reunimos en un solo lugar la venta, el alquiler y el servicio técnico.
+        Diagnóstico honesto, repuestos de calidad y acompañamiento antes y después de la compra.
+      </p>
+
+      <ul class="about__list">
+        <li>
+          <span class="about__check">✓</span>
+          <div><strong>Equipos probados antes de entregar</strong>
+            <p>Cada impresora se configura y se prueba con una página real.</p>
+          </div>
+        </li>
+        <li>
+          <span class="about__check">✓</span>
+          <div><strong>Consumibles originales y compatibles</strong>
+            <p>Te explicamos la diferencia de precio y rendimiento sin letra pequeña.</p>
+          </div>
+        </li>
+        <li>
+          <span class="about__check">✓</span>
+          <div><strong>Servicio técnico con visita</strong>
+            <p>Llegamos a tu casa u oficina con herramientas y repuestos para el mismo día.</p>
+          </div>
+        </li>
+      </ul>
+
+      <div class="about__actions">
+        <a class="btn btn--primary" routerLink="/servicio-tecnico">Agendar una visita</a>
+        <a class="btn btn--ghost" routerLink="/contacto">Conocer al equipo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section process">
+  <div class="container">
+    <div class="section-head section-head--center" appReveal>
+      <span class="eyebrow">Así de simple</span>
+      <h2>De la duda a la impresión en tres pasos</h2>
+    </div>
+
+    <div class="process__grid">
+      @for (paso of pasos; track paso.numero; let index = $index) {
+      <article class="process__card" appReveal [appReveal]="index * 90">
+        <span class="process__number">{{ paso.numero }}</span>
+        <h3>{{ paso.titulo }}</h3>
+        <p>{{ paso.texto }}</p>
+      </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section testimonials">
+  <div class="container">
+    <div class="section-head section-head--center" appReveal>
+      <span class="eyebrow">Clientes que ya imprimen tranquilos</span>
+      <h2>Historias reales, no promesas</h2>
+      <p>Esto es lo que dicen quienes compraron, alquilaron o pidieron servicio técnico.</p>
+    </div>
+
+    <div class="testimonials__grid">
+      @for (testimonio of testimonios; track testimonio.nombre; let index = $index) {
+      <article class="testimonial" appReveal [appReveal]="index * 80">
+        <div class="testimonial__stars" aria-label="5 de 5 estrellas">★★★★★</div>
+        <p class="testimonial__text">“{{ testimonio.texto }}”</p>
+        <div class="testimonial__author">
+          <span class="testimonial__avatar">{{ testimonio.inicial }}</span>
+          <div>
+            <strong>{{ testimonio.nombre }}</strong>
+            <span>{{ testimonio.cargo }}</span>
+          </div>
+        </div>
+      </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section contact-band">
+  <div class="container contact-band__inner" appReveal>
+    <div>
+      <span class="eyebrow">¿Hablamos?</span>
+      <h2>Cuéntanos qué necesitas imprimir</h2>
+      <p>Respondemos por WhatsApp, correo o teléfono. Sin formularios eternos ni esperas.</p>
+    </div>
+    <div class="contact-band__actions">
+      <a class="btn btn--whatsapp btn--lg" [href]="whatsappUrl" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path fill="currentColor"
+            d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3.1.8.8-3-.2-.3A8 8 0 1 1 12 20Zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.7-.8c.1-.2.1-.4 0-.5l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.3 3.8 2.1.8 2.5.7 3 .6.4 0 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.4-.3Z" />
+        </svg>
+        Escribir por WhatsApp
+      </a>
+      <a class="btn btn--outline btn--lg" [href]="phoneLink">Llamar {{ phone }}</a>
+    </div>
+    <div class="contact-band__meta">
+      <span>{{ email }}</span>
+      <span>Bogotá · Lun a vie 8:00–18:00</span>
+    </div>
   </div>
 </section>

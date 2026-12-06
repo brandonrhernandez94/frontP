@@ -1,28 +1,160 @@
-<section class="container">
-  <div class="detail">
-    <div class="detail__media">
-      <img [src]="product().imagen" [alt]="product().name" />
-    </div>
+<section class="page-shell detail-page">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Ruta de navegación">
+      <a routerLink="/">Inicio</a>
+      <a routerLink="/tienda">Tienda</a>
+      @if (producto(); as producto) {
+        <span>{{ producto.nombre }}</span>
+      } @else {
+        <span>Producto</span>
+      }
+    </nav>
 
-    <div class="detail__info">
-      <h1 class="detail__title">{{ product().name }}</h1>
+    @if (loading()) {
+      <div class="detail-skeleton">
+        <div class="skeleton detail-skeleton__media"></div>
+        <div class="detail-skeleton__info">
+          <div class="skeleton" style="height: 22px; width: 30%"></div>
+          <div class="skeleton" style="height: 46px; width: 85%"></div>
+          <div class="skeleton" style="height: 18px; width: 100%"></div>
+          <div class="skeleton" style="height: 18px; width: 92%"></div>
+          <div class="skeleton" style="height: 64px; width: 45%"></div>
+        </div>
+      </div>
+    } @else if (error()) {
+      <div class="error-state detail-error">
+        <h2>No pudimos cargar el producto</h2>
+        <p>{{ error() }}</p>
+        <div class="inline" style="justify-content: center">
+          <button class="btn btn--primary" type="button" (click)="reintentar()">Reintentar</button>
+          <a class="btn btn--outline" routerLink="/tienda">Volver a la tienda</a>
+        </div>
+      </div>
+    } @else if (producto(); as producto) {
+      <div class="detail">
+        <div class="detail__media">
+          <div class="detail__image">
+            <img
+              [src]="producto.imagen"
+              [alt]="producto.nombre"
+              (error)="onImageError($event)"
+            />
+          </div>
+          <div class="detail__badges">
+            <span class="badge badge--cyan">{{ categoryLabel() }}</span>
+            <span class="badge">{{ producto.marca }}</span>
+            @if (producto.destacado) {
+              <span class="badge badge--yellow">Destacado</span>
+            }
+          </div>
+        </div>
 
-      <p class="detail__price">
-        {{ product().price | currency: 'USD' : 'symbol' : '1.2-2' }}
-      </p>
+        <div class="detail__info">
+          <span class="eyebrow">{{ producto.marca }} · {{ categoryLabel() }}</span>
+          <h1>{{ producto.nombre }}</h1>
 
-      <div class="detail__section">
-        <h2 class="detail__subtitle">Descripción</h2>
-        <p class="detail__description">{{ product().description }}</p>
+          <div class="detail__rating">
+            <span aria-hidden="true">★★★★★</span>
+            <span>Recomendado por clientes InkPro</span>
+          </div>
+
+          <div class="detail__price">
+            <span class="detail__currency">{{ currency }}</span>
+            <strong>{{ producto.precio | currency: currency : 'symbol-narrow' : '1.2-2' }}</strong>
+            <span class="detail__tax">Impuestos incluidos</span>
+          </div>
+
+          <p class="detail__description">{{ producto.descripcion }}</p>
+
+          <div class="detail__stock">
+            @if (producto.disponible && producto.stock > 0) {
+              <span class="badge badge--success">Disponible · {{ producto.stock }} en stock</span>
+            } @else {
+              <span class="badge badge--danger">Agotado temporalmente</span>
+            }
+          </div>
+
+          <div class="detail__buy">
+            <div class="qty" aria-label="Cantidad">
+              <button
+                type="button"
+                (click)="cambiarCantidad(-1)"
+                [disabled]="cantidad() <= 1"
+                aria-label="Quitar una unidad"
+              >
+                −
+              </button>
+              <span>{{ cantidad() }}</span>
+              <button
+                type="button"
+                (click)="cambiarCantidad(1)"
+                [disabled]="cantidad() >= producto.stock"
+                aria-label="Agregar una unidad"
+              >
+                +
+              </button>
+            </div>
+
+            <button
+              class="btn btn--primary btn--lg detail__add"
+              type="button"
+              (click)="agregarAlCarrito()"
+              [disabled]="!producto.disponible || producto.stock === 0"
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 2-1.6L20.5 8H6"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle cx="9.5" cy="20" r="1.4" fill="currentColor" />
+                <circle cx="17" cy="20" r="1.4" fill="currentColor" />
+              </svg>
+              Agregar al carrito
+            </button>
+
+            <a
+              class="btn btn--whatsapp btn--lg"
+              [href]="whatsappUrl()"
+              target="_blank"
+              rel="noopener"
+            >
+              Consultar
+            </a>
+          </div>
+
+          <ul class="detail__trust">
+            <li>
+              <span>✓</span>
+              <div><strong>Producto original</strong><p>Con garantía y factura.</p></div>
+            </li>
+            <li>
+              <span>✓</span>
+              <div><strong>Entrega rápida</strong><p>Envío gratis en compras desde $150.</p></div>
+            </li>
+            <li>
+              <span>✓</span>
+              <div><strong>Soporte real</strong><p>Te ayudamos con la instalación.</p></div>
+            </li>
+          </ul>
+        </div>
       </div>
 
-      <button type="button" class="btn btn--primary btn--lg btn--block">Comprar ahora</button>
-
-      <ul class="detail__perks">
-        <li>Envío gratis a todo el país</li>
-        <li>Garantía de 12 meses</li>
-        <li>Devoluciones hasta 30 días</li>
-      </ul>
-    </div>
+      @if (relacionados().length > 0) {
+        <section class="related" appReveal>
+          <div class="section-head">
+            <span class="eyebrow">También te puede servir</span>
+            <h2>Productos relacionados</h2>
+          </div>
+          <div class="product-grid">
+            @for (item of relacionados(); track item._id) {
+              <app-product-card [producto]="item" />
+            }
+          </div>
+        </section>
+      }
+    }
   </div>
 </section>

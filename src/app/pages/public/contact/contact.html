@@ -1,5 +1,161 @@
-<section class="container container--narrow">
-  <header class="page-header">
-    <h1>Contacto</h1>
-  </header>
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Ruta de navegación">
+      <a routerLink="/">Inicio</a>
+      <span>Contacto</span>
+    </nav>
+    <span class="eyebrow">Estamos cerca</span>
+    <h1>Hablemos de impresión</h1>
+    <p>
+      Asesoría para elegir equipo, dudas sobre consumibles, alquiler o servicio técnico. Elige el
+      canal que prefieras y te respondemos rápido.
+    </p>
+  </div>
+</section>
+
+<section class="section contact-page">
+  <div class="container">
+    <div class="contact-grid">
+      <a class="contact-card contact-card--wa" [href]="whatsappLink" target="_blank" rel="noopener" appReveal>
+        <span class="contact-card__icon">WA</span>
+        <h2>WhatsApp</h2>
+        <p>La forma más rápida. Respondemos en minutos en horario laboral.</p>
+        <span class="contact-card__link">{{ environment.phone }} →</span>
+      </a>
+
+      <a class="contact-card" [href]="phoneLink" appReveal="60">
+        <span class="contact-card__icon">TEL</span>
+        <h2>Teléfono</h2>
+        <p>Llámanos para resolver dudas o agendar una visita técnica.</p>
+        <span class="contact-card__link">{{ environment.phone }} →</span>
+      </a>
+
+      <a class="contact-card" [href]="emailLink" appReveal="120">
+        <span class="contact-card__icon">@</span>
+        <h2>Correo</h2>
+        <p>Para cotizaciones, facturas o solicitudes de empresas.</p>
+        <span class="contact-card__link">{{ environment.email }} →</span>
+      </a>
+
+      <div class="contact-card" appReveal="180">
+        <span class="contact-card__icon">UBI</span>
+        <h2>Ubicación</h2>
+        <p>{{ environment.address }}. Visitas con cita previa.</p>
+        <span class="contact-card__link">Bogotá, Colombia</span>
+      </div>
+    </div>
+
+    <div class="contact-main">
+      <div class="form-card" appReveal>
+        @if (enviado()) {
+          <div class="contact-sent">
+            <span class="contact-sent__icon">✓</span>
+            <h2>Mensaje preparado</h2>
+            <p>
+              Abrimos WhatsApp con tu mensaje listo para enviar. Si no se abrió, escríbenos a
+              <a [href]="'mailto:' + environment.email">{{ environment.email }}</a>.
+            </p>
+            <button class="btn btn--primary" type="button" (click)="reiniciar()">
+              Escribir otro mensaje
+            </button>
+          </div>
+        } @else {
+          <span class="eyebrow">Escríbenos</span>
+          <h2>Cuéntanos qué necesitas</h2>
+          <p class="form-card__lead">
+            Completa el formulario y te llevaremos a WhatsApp con el mensaje listo. Así no pierdes
+            tiempo explicando todo de nuevo.
+          </p>
+
+          @if (error()) {
+            <div class="alert alert--error" role="alert">{{ error() }}</div>
+          }
+
+          <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="contacto-nombre">Nombre *</label>
+                <input id="contacto-nombre" type="text" formControlName="nombre" autocomplete="name" />
+                @if (campoInvalido('nombre')) {
+                  <span class="field__error">Escribe tu nombre.</span>
+                }
+              </div>
+
+              <div class="field">
+                <label for="contacto-correo">Correo *</label>
+                <input id="contacto-correo" type="email" formControlName="correo" autocomplete="email" />
+                @if (campoInvalido('correo')) {
+                  <span class="field__error">Escribe un correo válido.</span>
+                }
+              </div>
+
+              <div class="field field--full">
+                <label for="contacto-asunto">Asunto *</label>
+                <select id="contacto-asunto" formControlName="asunto">
+                  @for (asunto of asuntos; track asunto) {
+                    <option [value]="asunto">{{ asunto }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="field field--full">
+                <label for="contacto-mensaje">Mensaje *</label>
+                <textarea
+                  id="contacto-mensaje"
+                  formControlName="mensaje"
+                  rows="5"
+                  placeholder="Cuéntanos qué equipo tienes, qué necesitas o qué falla presenta."
+                ></textarea>
+                @if (campoInvalido('mensaje')) {
+                  <span class="field__error">Escribe al menos 10 caracteres.</span>
+                }
+              </div>
+            </div>
+
+            <button class="btn btn--primary btn--lg" type="submit">Enviar por WhatsApp</button>
+            <p class="form-note">No almacenamos tus datos en este formulario.</p>
+          </form>
+        }
+      </div>
+
+      <aside class="contact-aside" appReveal="100">
+        <div class="contact-info">
+          <h2>Horario de atención</h2>
+          <dl>
+            <div><dt>Lunes a viernes</dt><dd>8:00 – 18:00</dd></div>
+            <div><dt>Sábados</dt><dd>9:00 – 13:00</dd></div>
+            <div><dt>Domingos y festivos</dt><dd>Cerrado</dd></div>
+          </dl>
+          <p class="contact-info__note">
+            Las visitas técnicas se agendan dentro de este horario. Para emergencias, escríbenos
+            por WhatsApp.
+          </p>
+        </div>
+
+        <div class="contact-map" aria-hidden="true">
+          <div class="contact-map__grid"></div>
+          <span class="contact-map__pin">InkPro</span>
+          <span class="contact-map__label">{{ environment.address }}</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section--soft faq">
+  <div class="container container--narrow">
+    <div class="section-head section-head--center" appReveal>
+      <span class="eyebrow">Preguntas frecuentes</span>
+      <h2>Lo que suelen preguntarnos</h2>
+    </div>
+
+    <div class="faq__list">
+      @for (faq of faqs; track faq.pregunta; let index = $index) {
+        <details class="faq__item" [open]="index === 0" appReveal [appReveal]="index * 50">
+          <summary>{{ faq.pregunta }}</summary>
+          <p>{{ faq.respuesta }}</p>
+        </details>
+      }
+    </div>
+  </div>
 </section>

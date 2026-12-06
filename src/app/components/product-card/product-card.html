@@ -1,0 +1,50 @@
+<article class="product-card card card--hover">
+  <a class="product-card__media" [routerLink]="['/producto', producto._id]">
+    <img
+      [src]="producto.imagen"
+      [alt]="producto.nombre"
+      loading="lazy"
+      decoding="async"
+      (error)="onImageError($event)"
+    />
+    <span class="product-card__category">{{ categoryLabel }}</span>
+    @if (producto.stock === 0) {
+      <span class="product-card__stock product-card__stock--out">Agotado</span>
+    } @else if (producto.stock <= 5) {
+      <span class="product-card__stock product-card__stock--low">Últimas {{ producto.stock }}</span>
+    }
+  </a>
+
+  <div class="product-card__body">
+    <div class="product-card__meta">
+      <span class="product-card__brand">{{ producto.marca }}</span>
+      @if (producto.disponible && producto.stock > 0) {
+        <span class="product-card__available">Disponible</span>
+      }
+    </div>
+
+    <h3 class="product-card__title">
+      <a [routerLink]="['/producto', producto._id]">{{ producto.nombre }}</a>
+    </h3>
+    <p class="product-card__desc">{{ producto.descripcion }}</p>
+
+    <div class="product-card__footer">
+      <div class="product-card__price">
+        <span class="product-card__currency">{{ currency }}</span>
+        <span>{{ producto.precio | currency: currency : 'symbol-narrow' : '1.2-2' }}</span>
+      </div>
+
+      <button
+        class="product-card__add"
+        type="button"
+        (click)="addToCart()"
+        [disabled]="!producto.disponible || producto.stock === 0"
+        [attr.aria-label]="'Agregar ' + producto.nombre + ' al carrito'"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</article>

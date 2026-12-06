@@ -1,28 +1,645 @@
-<section class="container">
-    <header class="page-header">
-        <h1>Dashboard</h1>
+<section class="admin">
+  <div class="container">
+    <header class="admin__head">
+      <div>
+        <span class="eyebrow">Panel administrativo</span>
+        <h1>Hola, {{ auth.user()?.nombre?.split(' ')?.[0] }}</h1>
+        <p>Gestiona catálogo, alquileres, solicitudes, pedidos y usuarios de InkPro.</p>
+      </div>
+      <div class="inline">
+        <a class="btn btn--outline btn--sm" routerLink="/">Ver el sitio</a>
+        <button class="btn btn--ghost btn--sm" type="button" (click)="recargar()">
+          Actualizar datos
+        </button>
+      </div>
     </header>
 
-    <ul class="dash-grid">
-        <li>
-            <a class="card dash-card" routerLink="/createProduct">
-                <span class="dash-card__title">Registrar un producto</span>
-                <span class="dash-card__arrow" aria-hidden="true">→</span>
-            </a>
-        </li>
-        
-        <li>
-            <a class="card dash-card" routerLink="/allUsers">
-                <span class="dash-card__title">Ver usuarios</span>
-                <span class="dash-card__arrow" aria-hidden="true">→</span>
-            </a>
-        </li>
+    <nav class="admin-tabs" aria-label="Secciones del panel">
+      <button
+        type="button"
+        [class.admin-tabs__btn--active]="tab() === 'resumen'"
+        (click)="cambiarTab('resumen')"
+      >
+        Resumen
+      </button>
+      <button
+        type="button"
+        [class.admin-tabs__btn--active]="tab() === 'productos'"
+        (click)="cambiarTab('productos')"
+      >
+        Productos <span>{{ productos().length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.admin-tabs__btn--active]="tab() === 'alquileres'"
+        (click)="cambiarTab('alquileres')"
+      >
+        Alquileres <span>{{ impresoras().length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.admin-tabs__btn--active]="tab() === 'solicitudes'"
+        (click)="cambiarTab('solicitudes')"
+      >
+        Solicitudes <span>{{ solicitudesAlquiler().length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.admin-tabs__btn--active]="tab() === 'servicio'"
+        (click)="cambiarTab('servicio')"
+      >
+        Servicio técnico <span>{{ solicitudesServicio().length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.admin-tabs__btn--active]="tab() === 'pedidos'"
+        (click)="cambiarTab('pedidos')"
+      >
+        Pedidos <span>{{ pedidos().length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.admin-tabs__btn--active]="tab() === 'usuarios'"
+        (click)="cambiarTab('usuarios')"
+      >
+        Usuarios <span>{{ usuarios().length }}</span>
+      </button>
+    </nav>
 
-                <li>
-            <a class="card dash-card" routerLink="/allProducts">
-                <span class="dash-card__title">Ver productos</span>
-                <span class="dash-card__arrow" aria-hidden="true">→</span>
-            </a>
-        </li>
-    </ul>
+    @if (actionError()) {
+      <div class="alert alert--error" role="alert">{{ actionError() }}</div>
+    }
+
+    @if (loading()) {
+      <div class="loading-block">
+        <span class="spinner"></span>
+        Cargando información del negocio…
+      </div>
+    } @else if (error()) {
+      <div class="error-state">
+        <p>{{ error() }}</p>
+        <button class="btn btn--primary" type="button" (click)="recargar()">Reintentar</button>
+      </div>
+    } @else {
+      @switch (tab()) {
+        @case ('resumen') {
+          <div class="stats">
+            <article class="stat">
+              <span class="stat__label">Ventas registradas</span>
+              <strong class="stat__value">
+                {{ totalVentas() | currency: currency : 'symbol-narrow' : '1.2-2' }}
+              </strong>
+              <span class="stat__hint">{{ pedidos().length }} pedidos en total</span>
+            </article>
+            <article class="stat">
+              <span class="stat__label">Pedidos pendientes</span>
+              <strong class="stat__value">{{ pedidosPendientes() }}</strong>
+              <span class="stat__hint">Requieren confirmación</span>
+            </article>
+            <article class="stat">
+              <span class="stat__label">Solicitudes abiertas</span>
+              <strong class="stat__value">{{ solicitudesPendientes() }}</strong>
+              <span class="stat__hint">Alquiler + servicio técnico</span>
+            </article>
+            <article class="stat">
+              <span class="stat__label">Stock bajo</span>
+              <strong class="stat__value">{{ stockBajo() }}</strong>
+              <span class="stat__hint">Productos con 5 unidades o menos</span>
+            </article>
+          </div>
+
+          <div class="admin-grid">
+            <section class="panel">
+              <div class="panel__head">
+                <h2>Últimos pedidos</h2>
+                <button class="btn btn--ghost btn--sm" type="button" (click)="cambiarTab('pedidos')">
+                  Ver todos
+                </button>
+              </div>
+
+              @if (pedidosRecientes().length === 0) {
+                <p class="text-muted">Todavía no hay pedidos registrados.</p>
+              } @else {
+                <div class="table-wrapper">
+                  <table class="table table--compact">
+                    <thead>
+                      <tr>
+                        <th>Código</th>
+                        <th>Cliente</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (pedido of pedidosRecientes(); track pedido._id) {
+                        <tr>
+                          <td><strong>{{ pedido.codigo }}</strong></td>
+                          <td>{{ pedido.cliente.nombre }}</td>
+                          <td>{{ pedido.total | currency: currency : 'symbol-narrow' : '1.2-2' }}</td>
+                          <td>
+                            <span class="badge badge--cyan">{{ estadoPedidoLabel[pedido.estado] }}</span>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </section>
+
+            <section class="panel">
+              <div class="panel__head">
+                <h2>Pendientes de contacto</h2>
+                <span class="badge badge--warning">{{ solicitudesPendientes() }}</span>
+              </div>
+
+              <div class="admin-requests">
+                @for (solicitud of solicitudesAlquiler(); track solicitud._id) {
+                  @if (solicitud.estado === 'pendiente') {
+                    <div class="admin-request">
+                      <span class="admin-request__type">Alquiler</span>
+                      <div>
+                        <strong>{{ solicitud.nombre }}</strong>
+                        <span>{{ solicitud.impresoraNombre }} · {{ solicitud.duracion }}</span>
+                      </div>
+                    </div>
+                  }
+                }
+                @for (solicitud of solicitudesServicio(); track solicitud._id) {
+                  @if (solicitud.estado === 'pendiente') {
+                    <div class="admin-request">
+                      <span class="admin-request__type admin-request__type--service">Servicio</span>
+                      <div>
+                        <strong>{{ solicitud.nombre }}</strong>
+                        <span>{{ solicitud.tipoFalla }} · {{ solicitud.marcaModelo }}</span>
+                      </div>
+                    </div>
+                  }
+                }
+                @if (solicitudesPendientes() === 0) {
+                  <p class="text-muted">No hay solicitudes pendientes. Todo al día.</p>
+                }
+              </div>
+            </section>
+          </div>
+
+          <div class="admin-quick">
+            <button class="admin-quick__card" type="button" (click)="nuevoProducto(); cambiarTab('productos')">
+              <strong>+ Nuevo producto</strong>
+              <span>Publica un equipo o consumible.</span>
+            </button>
+            <button class="admin-quick__card" type="button" (click)="nuevaImpresora(); cambiarTab('alquileres')">
+              <strong>+ Nueva impresora en alquiler</strong>
+              <span>Agrega un equipo al catálogo de alquiler.</span>
+            </button>
+            <button class="admin-quick__card" type="button" (click)="cambiarTab('servicio')">
+              <strong>Revisar servicio técnico</strong>
+              <span>{{ solicitudesServicio().length }} solicitudes registradas.</span>
+            </button>
+            <button class="admin-quick__card" type="button" (click)="cambiarTab('usuarios')">
+              <strong>{{ clientes() }} clientes</strong>
+              <span>Gestiona roles y cuentas.</span>
+            </button>
+          </div>
+        }
+
+        @case ('productos') {
+          <section class="panel">
+            <div class="panel__head">
+              <h2>Catálogo de productos</h2>
+              <button class="btn btn--primary btn--sm" type="button" (click)="nuevoProducto()">
+                + Nuevo producto
+              </button>
+            </div>
+
+            @if (productoFormOpen) {
+              <div class="admin-form">
+                <h3>{{ editandoProducto ? 'Editar producto' : 'Nuevo producto' }}</h3>
+                <div class="form-grid">
+                  <div class="field field--full">
+                    <label for="prod-nombre">Nombre *</label>
+                    <input id="prod-nombre" name="prod-nombre" type="text" [(ngModel)]="productoDraft.nombre" />
+                  </div>
+                  <div class="field">
+                    <label for="prod-categoria">Categoría *</label>
+                    <select id="prod-categoria" name="prod-categoria" [(ngModel)]="productoDraft.categoria">
+                      @for (categoria of categorias; track categoria.value) {
+                        <option [value]="categoria.value">{{ categoria.label }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="prod-marca">Marca *</label>
+                    <input id="prod-marca" name="prod-marca" type="text" [(ngModel)]="productoDraft.marca" />
+                  </div>
+                  <div class="field">
+                    <label for="prod-precio">Precio ({{ currency }}) *</label>
+                    <input id="prod-precio" name="prod-precio" type="number" min="0" step="0.01" [(ngModel)]="productoDraft.precio" />
+                  </div>
+                  <div class="field">
+                    <label for="prod-stock">Stock *</label>
+                    <input id="prod-stock" name="prod-stock" type="number" min="0" step="1" [(ngModel)]="productoDraft.stock" />
+                  </div>
+                  <div class="field field--full">
+                    <label for="prod-imagen">Ruta de la imagen *</label>
+                    <input id="prod-imagen" name="prod-imagen" type="text" [(ngModel)]="productoDraft.imagen" />
+                    <span class="field__hint">Ej. assets/img/productos/impresora-hp-laserjet.jpg</span>
+                  </div>
+                  <div class="field field--full">
+                    <label for="prod-descripcion">Descripción *</label>
+                    <textarea id="prod-descripcion" name="prod-descripcion" rows="3" [(ngModel)]="productoDraft.descripcion"></textarea>
+                  </div>
+                  <div class="field field--full">
+                    <div class="inline">
+                      <label class="check">
+                        <input type="checkbox" name="prod-disponible" [(ngModel)]="productoDraft.disponible" />
+                        Disponible para venta
+                      </label>
+                      <label class="check">
+                        <input type="checkbox" name="prod-destacado" [(ngModel)]="productoDraft.destacado" />
+                        Destacado en el inicio
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="admin-form__actions">
+                  @if (productoDraft.imagen) {
+                    <img class="admin-form__preview" [src]="productoDraft.imagen" alt="Vista previa" (error)="imagenProductoError($event)" />
+                  }
+                  <div class="inline">
+                    <button class="btn btn--primary" type="button" (click)="guardarProducto()">Guardar</button>
+                    <button class="btn btn--ghost" type="button" (click)="cancelarProducto()">Cancelar</button>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (productos().length === 0) {
+              <p class="text-muted">No hay productos. Crea el primero.</p>
+            } @else {
+              <div class="table-wrapper">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Categoría</th>
+                      <th>Precio</th>
+                      <th>Stock</th>
+                      <th>Estado</th>
+                      <th class="table__actions">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (producto of productos(); track producto._id) {
+                      <tr>
+                        <td>
+                          <div class="table__product">
+                            <img class="table__thumb" [src]="producto.imagen" [alt]="producto.nombre" (error)="imagenProductoError($event)" />
+                            <div>
+                              <span class="table__name">{{ producto.nombre }}</span>
+                              <span class="table__sub">{{ producto.marca }}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>{{ categoriaLabel[producto.categoria] }}</td>
+                        <td>{{ producto.precio | currency: currency : 'symbol-narrow' : '1.2-2' }}</td>
+                        <td>{{ producto.stock }}</td>
+                        <td>
+                          @if (producto.disponible && producto.stock > 0) {
+                            <span class="badge badge--success">Activo</span>
+                          } @else {
+                            <span class="badge badge--danger">Inactivo</span>
+                          }
+                        </td>
+                        <td class="table__actions">
+                          <button class="btn btn--ghost btn--sm" type="button" (click)="editarProducto(producto)">Editar</button>
+                          <button class="btn btn--danger btn--sm" type="button" (click)="eliminarProducto(producto)">Eliminar</button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        }
+
+        @case ('alquileres') {
+          <section class="panel">
+            <div class="panel__head">
+              <h2>Impresoras en alquiler</h2>
+              <button class="btn btn--primary btn--sm" type="button" (click)="nuevaImpresora()">
+                + Nueva impresora
+              </button>
+            </div>
+
+            @if (impresoraFormOpen) {
+              <div class="admin-form">
+                <h3>{{ editandoImpresora ? 'Editar impresora' : 'Nueva impresora' }}</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="rent-modelo">Modelo *</label>
+                    <input id="rent-modelo" name="rent-modelo" type="text" [(ngModel)]="impresoraDraft.modelo" />
+                  </div>
+                  <div class="field">
+                    <label for="rent-marca">Marca *</label>
+                    <input id="rent-marca" name="rent-marca" type="text" [(ngModel)]="impresoraDraft.marca" />
+                  </div>
+                  <div class="field">
+                    <label for="rent-mes">Precio mensual ({{ currency }}) *</label>
+                    <input id="rent-mes" name="rent-mes" type="number" min="0" step="0.01" [(ngModel)]="impresoraDraft.precioMes" />
+                  </div>
+                  <div class="field">
+                    <label for="rent-semana">Precio semanal ({{ currency }}) *</label>
+                    <input id="rent-semana" name="rent-semana" type="number" min="0" step="0.01" [(ngModel)]="impresoraDraft.precioSemana" />
+                  </div>
+                  <div class="field field--full">
+                    <label for="rent-imagen">Ruta de la imagen *</label>
+                    <input id="rent-imagen" name="rent-imagen" type="text" [(ngModel)]="impresoraDraft.imagen" />
+                  </div>
+                  <div class="field field--full">
+                    <label for="rent-caracteristicas">Características (separadas por coma)</label>
+                    <input id="rent-caracteristicas" name="rent-caracteristicas" type="text" [(ngModel)]="impresoraDraft.caracteristicas" />
+                  </div>
+                  <div class="field field--full">
+                    <label for="rent-descripcion">Descripción</label>
+                    <textarea id="rent-descripcion" name="rent-descripcion" rows="2" [(ngModel)]="impresoraDraft.descripcion"></textarea>
+                  </div>
+                  <div class="field field--full">
+                    <div class="inline">
+                      <label class="check">
+                        <input type="checkbox" name="rent-disponible" [(ngModel)]="impresoraDraft.disponibilidad" />
+                        Disponible para alquiler
+                      </label>
+                      <label class="check">
+                        <input type="checkbox" name="rent-destacado" [(ngModel)]="impresoraDraft.destacado" />
+                        Destacada
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="inline">
+                  <button class="btn btn--primary" type="button" (click)="guardarImpresora()">Guardar</button>
+                  <button class="btn btn--ghost" type="button" (click)="cancelarImpresora()">Cancelar</button>
+                </div>
+              </div>
+            }
+
+            <div class="table-wrapper">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Equipo</th>
+                    <th>Mensual</th>
+                    <th>Semanal</th>
+                    <th>Disponibilidad</th>
+                    <th class="table__actions">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (impresora of impresoras(); track impresora._id) {
+                    <tr>
+                      <td>
+                        <div class="table__product">
+                          <img class="table__thumb" [src]="impresora.imagen" [alt]="impresora.modelo" (error)="imagenProductoError($event)" />
+                          <div>
+                            <span class="table__name">{{ impresora.modelo }}</span>
+                            <span class="table__sub">{{ impresora.marca }}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td>{{ impresora.precioMes | currency: currency : 'symbol-narrow' : '1.2-2' }}</td>
+                      <td>{{ impresora.precioSemana | currency: currency : 'symbol-narrow' : '1.2-2' }}</td>
+                      <td>
+                        @if (impresora.disponibilidad) {
+                          <span class="badge badge--success">Disponible</span>
+                        } @else {
+                          <span class="badge badge--danger">En uso</span>
+                        }
+                      </td>
+                      <td class="table__actions">
+                        <button class="btn btn--ghost btn--sm" type="button" (click)="editarImpresora(impresora)">Editar</button>
+                        <button class="btn btn--danger btn--sm" type="button" (click)="eliminarImpresora(impresora)">Eliminar</button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="5" class="text-muted">No hay impresoras publicadas.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        @case ('solicitudes') {
+          <section class="panel">
+            <div class="panel__head">
+              <h2>Solicitudes de alquiler</h2>
+              <span class="badge">{{ solicitudesAlquiler().length }} registradas</span>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Equipo / plan</th>
+                    <th>Mensaje</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th class="table__actions"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (solicitud of solicitudesAlquiler(); track solicitud._id) {
+                    <tr>
+                      <td>
+                        <span class="table__name">{{ solicitud.nombre }}</span>
+                        <span class="table__sub">{{ solicitud.correo }} · {{ solicitud.telefono }}</span>
+                      </td>
+                      <td>
+                        <span class="table__name">{{ solicitud.impresoraNombre }}</span>
+                        <span class="table__sub">{{ solicitud.plan }} · {{ solicitud.duracion }}</span>
+                      </td>
+                      <td class="admin-cell-msg">{{ solicitud.mensaje || '—' }}</td>
+                      <td>{{ solicitud.createdAt | date: 'dd/MM/yy' }}</td>
+                      <td>
+                        <select class="status-select" [ngModel]="solicitud.estado" (ngModelChange)="cambiarEstadoAlquiler(solicitud, $event)" [ngModelOptions]="{ standalone: true }">
+                          <option value="pendiente">{{ estadoAlquilerLabel.pendiente }}</option>
+                          <option value="contactado">{{ estadoAlquilerLabel.contactado }}</option>
+                          <option value="aprobado">{{ estadoAlquilerLabel.aprobado }}</option>
+                          <option value="rechazado">{{ estadoAlquilerLabel.rechazado }}</option>
+                        </select>
+                      </td>
+                      <td class="table__actions">
+                        <button class="btn btn--danger btn--sm" type="button" (click)="eliminarSolicitudAlquiler(solicitud)">Eliminar</button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="6" class="text-muted">No hay solicitudes de alquiler.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        @case ('servicio') {
+          <section class="panel">
+            <div class="panel__head">
+              <h2>Solicitudes de servicio técnico</h2>
+              <span class="badge">{{ solicitudesServicio().length }} registradas</span>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Equipo / falla</th>
+                    <th>Dirección</th>
+                    <th>Visita</th>
+                    <th>Estado</th>
+                    <th class="table__actions"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (solicitud of solicitudesServicio(); track solicitud._id) {
+                    <tr>
+                      <td>
+                        <span class="table__name">{{ solicitud.nombre }}</span>
+                        <span class="table__sub">{{ solicitud.telefono }}</span>
+                      </td>
+                      <td>
+                        <span class="table__name">{{ solicitud.tipoFalla }}</span>
+                        <span class="table__sub">{{ solicitud.marcaModelo }}</span>
+                      </td>
+                      <td class="admin-cell-msg">{{ solicitud.direccion }}</td>
+                      <td>{{ solicitud.fechaPreferida | date: 'dd/MM/yy' }}</td>
+                      <td>
+                        <select class="status-select" [ngModel]="solicitud.estado" (ngModelChange)="cambiarEstadoServicio(solicitud, $event)" [ngModelOptions]="{ standalone: true }">
+                          <option value="pendiente">{{ estadoServicioLabel.pendiente }}</option>
+                          <option value="en_proceso">{{ estadoServicioLabel.en_proceso }}</option>
+                          <option value="completado">{{ estadoServicioLabel.completado }}</option>
+                          <option value="cancelado">{{ estadoServicioLabel.cancelado }}</option>
+                        </select>
+                      </td>
+                      <td class="table__actions">
+                        <button class="btn btn--danger btn--sm" type="button" (click)="eliminarSolicitudServicio(solicitud)">Eliminar</button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="6" class="text-muted">No hay solicitudes de servicio.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        @case ('pedidos') {
+          <section class="panel">
+            <div class="panel__head">
+              <h2>Pedidos de la tienda</h2>
+              <span class="badge">{{ pedidos().length }} pedidos</span>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Cliente</th>
+                    <th>Productos</th>
+                    <th>Total</th>
+                    <th>Pago</th>
+                    <th>Estado</th>
+                    <th class="table__actions"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (pedido of pedidos(); track pedido._id) {
+                    <tr>
+                      <td>
+                        <span class="table__name">{{ pedido.codigo }}</span>
+                        <span class="table__sub">{{ pedido.createdAt | date: 'dd/MM/yy' }}</span>
+                      </td>
+                      <td>
+                        <span class="table__name">{{ pedido.cliente.nombre }}</span>
+                        <span class="table__sub">{{ pedido.cliente.correo }}</span>
+                      </td>
+                      <td>{{ pedido.items.length }}</td>
+                      <td>{{ pedido.total | currency: currency : 'symbol-narrow' : '1.2-2' }}</td>
+                      <td class="admin-cell-msg">{{ pedido.metodoPago }}</td>
+                      <td>
+                        <select class="status-select" [ngModel]="pedido.estado" (ngModelChange)="cambiarEstadoPedido(pedido, $event)" [ngModelOptions]="{ standalone: true }">
+                          <option value="pendiente">{{ estadoPedidoLabel.pendiente }}</option>
+                          <option value="pagado">{{ estadoPedidoLabel.pagado }}</option>
+                          <option value="enviado">{{ estadoPedidoLabel.enviado }}</option>
+                          <option value="entregado">{{ estadoPedidoLabel.entregado }}</option>
+                          <option value="cancelado">{{ estadoPedidoLabel.cancelado }}</option>
+                        </select>
+                      </td>
+                      <td class="table__actions">
+                        <button class="btn btn--danger btn--sm" type="button" (click)="eliminarPedido(pedido)">Eliminar</button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="7" class="text-muted">No hay pedidos registrados.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        @case ('usuarios') {
+          <section class="panel">
+            <div class="panel__head">
+              <h2>Usuarios registrados</h2>
+              <span class="badge">{{ clientes() }} clientes · {{ usuarios().length }} cuentas</span>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Usuario</th>
+                    <th>Teléfono</th>
+                    <th>Registro</th>
+                    <th>Rol</th>
+                    <th class="table__actions"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (usuario of usuarios(); track usuario._id) {
+                    <tr>
+                      <td>
+                        <span class="table__name">{{ usuario.nombre }}</span>
+                        <span class="table__sub">{{ usuario.correo }}</span>
+                      </td>
+                      <td>{{ usuario.telefono || '—' }}</td>
+                      <td>{{ usuario.createdAt | date: 'dd/MM/yy' }}</td>
+                      <td>
+                        <select class="status-select" [ngModel]="usuario.rol" (ngModelChange)="cambiarRol(usuario, $event)" [ngModelOptions]="{ standalone: true }">
+                          <option value="cliente">Cliente</option>
+                          <option value="admin">Administrador</option>
+                        </select>
+                      </td>
+                      <td class="table__actions">
+                        <button class="btn btn--danger btn--sm" type="button" [disabled]="usuario._id === auth.user()?._id" (click)="eliminarUsuario(usuario)">Eliminar</button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="5" class="text-muted">No hay usuarios.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+      }
+    }
+  </div>
 </section>

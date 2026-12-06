@@ -1,0 +1,270 @@
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Ruta de navegación">
+      <a routerLink="/">Inicio</a>
+      <span>Alquiler</span>
+    </nav>
+    <span class="eyebrow">Alquiler flexible</span>
+    <h1>Imprime sin comprar el equipo</h1>
+    <p>
+      Elige una impresora, paga por semana o por mes y olvídate del mantenimiento. Nosotros
+      entregamos, configuramos y atendemos cualquier falla.
+    </p>
+  </div>
+</section>
+
+<section class="section rentals">
+  <div class="container">
+    <div class="rentals__head" appReveal>
+      <div class="section-head" style="margin-bottom: 0">
+        <span class="eyebrow">Equipos disponibles</span>
+        <h2>Elige tu impresora y tu plan</h2>
+        <p>Incluye entrega, instalación, consumibles de arranque y soporte técnico.</p>
+      </div>
+
+      <div class="plan-toggle" role="group" aria-label="Tipo de plan">
+        <button
+          type="button"
+          [class.plan-toggle__btn--active]="plan() === 'mensual'"
+          (click)="cambiarPlan('mensual')"
+        >
+          Mensual
+        </button>
+        <button
+          type="button"
+          [class.plan-toggle__btn--active]="plan() === 'semanal'"
+          (click)="cambiarPlan('semanal')"
+        >
+          Semanal
+        </button>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="rental-grid">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="skeleton skeleton-card"></div>
+        }
+      </div>
+    } @else if (error()) {
+      <div class="error-state">
+        <p>{{ error() }}</p>
+        <button class="btn btn--primary" type="button" (click)="reintentar()">Reintentar</button>
+      </div>
+    } @else {
+      <div class="rental-grid">
+        @for (impresora of impresoras(); track impresora._id; let index = $index) {
+          <article class="rental-card" appReveal [appReveal]="index * 70">
+            <div class="rental-card__media">
+              <img
+                [src]="impresora.imagen"
+                [alt]="impresora.marca + ' ' + impresora.modelo + ' en alquiler'"
+                loading="lazy"
+                (error)="onImageError($event)"
+              />
+              <span
+                class="rental-card__status"
+                [class.rental-card__status--off]="!impresora.disponibilidad"
+              >
+                {{ impresora.disponibilidad ? 'Disponible' : 'En uso' }}
+              </span>
+            </div>
+
+            <div class="rental-card__body">
+              <span class="rental-card__brand">{{ impresora.marca }}</span>
+              <h3>{{ impresora.modelo }}</h3>
+              <p>{{ impresora.descripcion }}</p>
+
+              <ul class="rental-card__features">
+                @for (feature of impresora.caracteristicas; track feature) {
+                  <li>{{ feature }}</li>
+                }
+              </ul>
+
+              <div class="rental-card__footer">
+                <div class="rental-card__price">
+                  <strong>
+                    {{ (plan() === 'mensual' ? impresora.precioMes : impresora.precioSemana)
+                      | currency: currency : 'symbol-narrow' : '1.2-2' }}
+                  </strong>
+                  <span>/ {{ plan() === 'mensual' ? 'mes' : 'semana' }}</span>
+                </div>
+                <button
+                  class="btn btn--primary btn--sm"
+                  type="button"
+                  [disabled]="!impresora.disponibilidad"
+                  (click)="seleccionar(impresora)"
+                >
+                  Solicitar
+                </button>
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <p class="empty-state">No hay impresoras publicadas por ahora.</p>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section class="section section--soft rentals-benefits">
+  <div class="container">
+    <div class="rentals-benefits__grid">
+      <div class="rentals-benefit" appReveal>
+        <span>01</span>
+        <h3>Sin inversión inicial</h3>
+        <p>No compras el equipo: pagas solo por el tiempo que lo necesitas.</p>
+      </div>
+      <div class="rentals-benefit" appReveal="70">
+        <span>02</span>
+        <h3>Mantenimiento incluido</h3>
+        <p>Fallos, limpieza y repuestos cubiertos durante todo el contrato.</p>
+      </div>
+      <div class="rentals-benefit" appReveal="140">
+        <span>03</span>
+        <h3>Cambio de equipo</h3>
+        <p>Si tu volumen crece, cambiamos la impresora sin penalidad.</p>
+      </div>
+      <div class="rentals-benefit" appReveal="210">
+        <span>04</span>
+        <h3>Soporte prioritario</h3>
+        <p>Un canal directo para resolver cualquier problema de impresión.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section rentals-request" id="solicitud">
+  <div class="container two-col">
+    <div appReveal>
+      <span class="eyebrow">Solicitud de alquiler</span>
+      <h2>Cuéntanos qué necesitas y armamos el plan</h2>
+      <p class="lead">
+        Respondemos en menos de 24 horas hábiles con disponibilidad, condiciones y precio final.
+        Sin compromiso.
+      </p>
+
+      <ul class="rental-steps">
+        <li>
+          <span>1</span>
+          <div><strong>Eliges el equipo y el plan</strong><p>Semanal o mensual, según tu operación.</p></div>
+        </li>
+        <li>
+          <span>2</span>
+          <div><strong>Confirmamos disponibilidad</strong><p>Validamos fechas, entrega e instalación.</p></div>
+        </li>
+        <li>
+          <span>3</span>
+          <div><strong>Empiezas a imprimir</strong><p>Configuramos el equipo y te acompañamos.</p></div>
+        </li>
+      </ul>
+
+      <a class="btn btn--whatsapp" [href]="whatsapp" target="_blank" rel="noopener">
+        Prefiero hablar por WhatsApp
+      </a>
+    </div>
+
+    <div class="form-card" appReveal="120">
+      @if (solicitud(); as solicitud) {
+        <div class="request-success">
+          <span class="request-success__icon">✓</span>
+          <h2>Solicitud recibida</h2>
+          <p>
+            Registramos tu interés en <strong>{{ solicitud.impresoraNombre }}</strong> con plan
+            {{ solicitud.plan }} ({{ solicitud.duracion }}). Te contactaremos para confirmar.
+          </p>
+          <a class="btn btn--primary btn--block" [href]="whatsapp" target="_blank" rel="noopener">
+            Hablar con un asesor
+          </a>
+        </div>
+      } @else {
+        <h2>Solicitar alquiler</h2>
+        <p class="form-card__lead">Completa tus datos y te contactamos.</p>
+
+        @if (errorForm()) {
+          <div class="alert alert--error" role="alert">{{ errorForm() }}</div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+          <div class="field">
+            <label for="alquiler-nombre">Nombre completo *</label>
+            <input id="alquiler-nombre" type="text" formControlName="nombre" autocomplete="name" />
+            @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+              <span class="field__error">Escribe tu nombre.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="alquiler-correo">Correo electrónico *</label>
+            <input id="alquiler-correo" type="email" formControlName="correo" autocomplete="email" />
+            @if (form.controls.correo.touched && form.controls.correo.invalid) {
+              <span class="field__error">Escribe un correo válido.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="alquiler-telefono">Teléfono / WhatsApp *</label>
+            <input id="alquiler-telefono" type="tel" formControlName="telefono" autocomplete="tel" />
+            @if (form.controls.telefono.touched && form.controls.telefono.invalid) {
+              <span class="field__error">Escribe un teléfono de contacto.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="alquiler-impresora">Impresora *</label>
+            <select id="alquiler-impresora" formControlName="impresora">
+              <option value="">Selecciona un equipo</option>
+              @for (impresora of impresoras(); track impresora._id) {
+                <option [value]="impresora._id">
+                  {{ impresora.marca }} {{ impresora.modelo }}
+                </option>
+              }
+            </select>
+            @if (form.controls.impresora.touched && form.controls.impresora.invalid) {
+              <span class="field__error">Selecciona la impresora que quieres alquilar.</span>
+            }
+          </div>
+
+          <div class="field--row">
+            <div class="field">
+              <label for="alquiler-duracion">Duración *</label>
+              <select id="alquiler-duracion" formControlName="duracion">
+                @for (duracion of duraciones; track duracion) {
+                  <option [value]="duracion">{{ duracion }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="alquiler-plan">Plan *</label>
+              <select id="alquiler-plan" formControlName="plan">
+                <option value="mensual">Mensual</option>
+                <option value="semanal">Semanal</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="alquiler-mensaje">Mensaje (opcional)</label>
+            <textarea
+              id="alquiler-mensaje"
+              formControlName="mensaje"
+              rows="3"
+              placeholder="Cuéntanos cuánto imprimes, dónde y desde cuándo necesitas el equipo."
+            ></textarea>
+          </div>
+
+          <button class="btn btn--primary btn--block" type="submit" [disabled]="enviando()">
+            @if (enviando()) {
+              <span class="spinner spinner--sm"></span> Enviando…
+            } @else {
+              Enviar solicitud
+            }
+          </button>
+          <p class="form-note">Tus datos solo se usan para gestionar esta solicitud.</p>
+        </form>
+      }
+    </div>
+  </div>
+</section>

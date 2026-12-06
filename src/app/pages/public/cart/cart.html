@@ -1,5 +1,254 @@
-<section class="container">
-  <header class="page-header">
-    <h1>Carrito</h1>
-  </header>
+<section class="page-shell">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Ruta de navegación">
+      <a routerLink="/">Inicio</a>
+      @if (pedido()) {
+        <span>Pedido confirmado</span>
+      } @else {
+        <span>Carrito</span>
+      }
+    </nav>
+
+    @if (pedido(); as pedido) {
+      <div class="order-success" appReveal>
+        <span class="order-success__icon">✓</span>
+        <span class="eyebrow">Pedido recibido</span>
+        <h1>¡Gracias por tu compra!</h1>
+        <p>
+          Tu pedido <strong>{{ pedido.codigo }}</strong> quedó registrado. Te contactaremos al
+          teléfono indicado para confirmar la entrega y el método de pago.
+        </p>
+
+        <div class="order-success__summary">
+          <div>
+            <span>Total</span>
+            <strong>{{ pedido.total | currency: currency : 'symbol-narrow' : '1.2-2' }}</strong>
+          </div>
+          <div>
+            <span>Productos</span>
+            <strong>{{ pedido.items.length }}</strong>
+          </div>
+          <div>
+            <span>Estado</span>
+            <strong class="order-success__status">{{ pedido.estado }}</strong>
+          </div>
+        </div>
+
+        <div class="order-success__items">
+          @for (item of pedido.items; track item.producto) {
+            <div class="order-success__item">
+              <span>{{ item.cantidad }} × {{ item.nombre }}</span>
+              <span>{{ item.precio * item.cantidad | currency: currency : 'symbol-narrow' : '1.2-2' }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="inline" style="justify-content: center">
+          <a class="btn btn--primary" routerLink="/tienda">Seguir comprando</a>
+          <a class="btn btn--outline" routerLink="/contacto">Hablar con InkPro</a>
+        </div>
+      </div>
+    } @else if (isEmpty()) {
+      <div class="empty-state cart-empty" appReveal>
+        <span class="cart-empty__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 2-1.6L20.5 8H6"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="9.5" cy="20" r="1.3" fill="currentColor" />
+            <circle cx="17" cy="20" r="1.3" fill="currentColor" />
+          </svg>
+        </span>
+        <h2>Tu carrito está vacío</h2>
+        <p>Explora la tienda y agrega impresoras, tintas o papel. Guardamos tu carrito en este dispositivo.</p>
+        <a class="btn btn--primary" routerLink="/tienda">Ir a la tienda</a>
+      </div>
+    } @else {
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">Paso final</span>
+          <h1>Tu carrito</h1>
+          <p>
+            {{ count() }}
+            {{ count() === 1 ? 'producto listo para pedir.' : 'productos listos para pedir.' }}
+          </p>
+        </div>
+        <button class="btn btn--ghost btn--sm" type="button" (click)="vaciar()">
+          Vaciar carrito
+        </button>
+      </div>
+
+      <div class="cart-layout">
+        <div class="cart-main">
+          <div class="cart-list">
+            @for (item of items(); track item.producto._id) {
+              <article class="cart-item">
+                <a class="cart-item__media" [routerLink]="['/producto', item.producto._id]">
+                  <img
+                    [src]="item.producto.imagen"
+                    [alt]="item.producto.nombre"
+                    loading="lazy"
+                  />
+                </a>
+
+                <div class="cart-item__body">
+                  <span class="cart-item__brand">{{ item.producto.marca }}</span>
+                  <h2 class="cart-item__title">
+                    <a [routerLink]="['/producto', item.producto._id]">
+                      {{ item.producto.nombre }}
+                    </a>
+                  </h2>
+                  <span class="cart-item__unit">
+                    {{ item.producto.precio | currency: currency : 'symbol-narrow' : '1.2-2' }}
+                    c/u
+                  </span>
+
+                  <div class="cart-item__controls">
+                    <div class="qty qty--sm">
+                      <button
+                        type="button"
+                        (click)="cambiarCantidad(item, -1)"
+                        [disabled]="item.cantidad <= 1"
+                        aria-label="Quitar una unidad"
+                      >
+                        −
+                      </button>
+                      <span>{{ item.cantidad }}</span>
+                      <button
+                        type="button"
+                        (click)="cambiarCantidad(item, 1)"
+                        [disabled]="item.cantidad >= item.producto.stock"
+                        aria-label="Agregar una unidad"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <button class="cart-item__remove" type="button" (click)="quitar(item)">
+                      Eliminar
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cart-item__total">
+                  {{ lineTotal(item) | currency: currency : 'symbol-narrow' : '1.2-2' }}
+                </div>
+              </article>
+            }
+          </div>
+
+          <a class="link-arrow cart-continue" routerLink="/tienda">Seguir comprando</a>
+        </div>
+
+        <aside class="checkout">
+          <div class="checkout__summary">
+            <h2>Resumen</h2>
+            <div class="checkout__row">
+              <span>Subtotal</span>
+              <span>{{ subtotal() | currency: currency : 'symbol-narrow' : '1.2-2' }}</span>
+            </div>
+            <div class="checkout__row">
+              <span>Envío</span>
+              <span class="checkout__free">Gratis</span>
+            </div>
+            <div class="checkout__row checkout__row--total">
+              <span>Total</span>
+              <strong>{{ total() | currency: currency : 'symbol-narrow' : '1.2-2' }}</strong>
+            </div>
+            <p class="checkout__note">
+              El pago se coordina al confirmar el pedido. No se cobra nada en este paso.
+            </p>
+          </div>
+
+          <form class="checkout__form" [formGroup]="form" (ngSubmit)="confirmar()" novalidate>
+            <h2>Datos de entrega</h2>
+
+            @if (error()) {
+              <div class="alert alert--error" role="alert">{{ error() }}</div>
+            }
+
+            <div class="field">
+              <label for="nombre">Nombre completo *</label>
+              <input id="nombre" type="text" formControlName="nombre" autocomplete="name" />
+              @if (campoInvalido('nombre')) {
+                <span class="field__error">Escribe tu nombre (mínimo 3 caracteres).</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="correo">Correo electrónico *</label>
+              <input id="correo" type="email" formControlName="correo" autocomplete="email" />
+              @if (campoInvalido('correo')) {
+                <span class="field__error">Escribe un correo válido.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="telefono">Teléfono / WhatsApp *</label>
+              <input id="telefono" type="tel" formControlName="telefono" autocomplete="tel" />
+              @if (campoInvalido('telefono')) {
+                <span class="field__error">Escribe un teléfono de contacto.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="direccion">Dirección de entrega *</label>
+              <input
+                id="direccion"
+                type="text"
+                formControlName="direccion"
+                autocomplete="street-address"
+                placeholder="Calle, número, barrio"
+              />
+              @if (campoInvalido('direccion')) {
+                <span class="field__error">Indica la dirección donde entregamos el pedido.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="ciudad">Ciudad</label>
+              <input id="ciudad" type="text" formControlName="ciudad" autocomplete="address-level2" />
+            </div>
+
+            <div class="field">
+              <label for="notas">Notas para la entrega</label>
+              <textarea id="notas" formControlName="notas" rows="2" placeholder="Opcional"></textarea>
+            </div>
+
+            <fieldset class="pay-methods">
+              <legend>Método de pago</legend>
+              <label class="pay-method">
+                <input type="radio" formControlName="metodoPago" value="contraentrega" />
+                <span><strong>Contraentrega</strong><small>Pagas al recibir</small></span>
+              </label>
+              <label class="pay-method">
+                <input type="radio" formControlName="metodoPago" value="tarjeta" />
+                <span><strong>Tarjeta</strong><small>Te enviamos el enlace</small></span>
+              </label>
+              <label class="pay-method">
+                <input type="radio" formControlName="metodoPago" value="transferencia" />
+                <span><strong>Transferencia</strong><small>Te damos los datos</small></span>
+              </label>
+            </fieldset>
+
+            <button class="btn btn--primary btn--lg btn--block" type="submit" [disabled]="enviando()">
+              @if (enviando()) {
+                <span class="spinner spinner--sm"></span>
+                Procesando…
+              } @else {
+                Confirmar pedido
+              }
+            </button>
+            <p class="checkout__legal">
+              Al confirmar aceptas que te contactemos para coordinar el pago y la entrega.
+            </p>
+          </form>
+        </aside>
+      </div>
+    }
+  </div>
 </section>

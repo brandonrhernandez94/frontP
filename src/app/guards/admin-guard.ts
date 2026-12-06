@@ -1,17 +1,21 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router, UrlTree } from '@angular/router';
-import { UserService } from '../services/user-service';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
-export const adminGuard: CanActivateFn  = (route, state) => {
-
-  const userService = inject(UserService);
+/** Protege el panel admin y guarda la ruta de retorno para el login. */
+export const adminGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthService);
   const router = inject(Router);
 
+  if (!auth.isLogged()) {
+    return router.createUrlTree(['/login'], {
+      queryParams: { returnUrl: state.url },
+    });
+  }
 
-  if( !userService.isAdmin() ){
-    return router.createUrlTree(['']);
+  if (!auth.isAdmin()) {
+    return router.createUrlTree(['/']);
   }
 
   return true;
 };
-// ng g g guard/admin
