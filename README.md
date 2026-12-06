@@ -183,9 +183,9 @@ export const environment = {
   apiUrl: 'http://localhost:3000/api',
   brand: 'InkPro',
   currency: 'USD',
-  whatsapp: '573001234567', // sin + ni espacios
-  phone: '+57 300 123 4567',
-  email: 'hola@inkpro.com',
+  whatsapp: '573233089750', // sin + ni espacios
+  phone: '+57 3233089750',
+  email: 'brandonpriest07@gmail.com',
   address: 'Calle 45 # 12-30, Bogotá',
   schedule: 'Lun a vie · 8:00 a 18:00 / Sáb · 9:00 a 13:00',
 };
