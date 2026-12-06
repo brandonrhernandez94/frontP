@@ -186,7 +186,7 @@ export const environment = {
   whatsapp: '573233089750', // sin + ni espacios
   phone: '+57 3233089750',
   email: 'brandonpriest07@gmail.com',
-  address: 'Calle 45 # 12-30, Bogotá',
+  address: 'Reserva Del Portal\nCra. 11 #67, Bogotá',
   schedule: 'Lun a vie · 8:00 a 18:00 / Sáb · 9:00 a 13:00',
 };
 ```

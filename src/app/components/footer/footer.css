@@ -108,6 +108,7 @@
   font-size: 0.85rem;
   color: rgba(255, 255, 255, 0.64);
   line-height: 1.55;
+  white-space: pre-line;
 }
 
 .footer-col a:hover {
